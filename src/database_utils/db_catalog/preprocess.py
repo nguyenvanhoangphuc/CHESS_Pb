@@ -28,8 +28,37 @@ if GCP_CREDENTIALS and GCP_PROJECT and GCP_REGION:
 
 
 # EMBEDDING_FUNCTION = VertexAIEmbeddings(model_name="text-embedding-004")#OpenAIEmbeddings(model="text-embedding-3-large")
-EMBEDDING_FUNCTION = OpenAIEmbeddings(model="text-embedding-3-large")
+# EMBEDDING_FUNCTION = OpenAIEmbeddings(model="text-embedding-3-large")
+# Thay đổi embedding function
+from chromadb.utils.embedding_functions import EmbeddingFunction
+from openai import OpenAI
 
+class BGEM3EmbeddingFunction(EmbeddingFunction):
+    def __init__(self):
+        self.client = OpenAI(api_key=os.getenv("VLLM_API_KEY"), base_url=os.getenv("VLLM_URL"))
+        self.cache = {}
+
+    def __call__(self, input):
+        if isinstance(input, str):
+            input = [input]
+        to_embed = [i for i in input if i not in self.cache]
+        if len(to_embed) > 0:
+            response = self.client.embeddings.create(input=to_embed, model="bge-m3")
+            for i, r in enumerate(response.data):
+                self.cache[to_embed[i]] = r.embedding
+        return [self.cache[i] for i in input]
+
+# --- Chọn embedding function ---
+if os.getenv("USE_VLLM", "false").lower() == "true":
+    EMBEDDING_FUNCTION = BGEM3EmbeddingFunction()
+    print("===="*20)
+    print("Using VLLM Embedding Function: BGE-M3")
+    print("===="*20)
+else:
+    EMBEDDING_FUNCTION = OpenAIEmbeddings(model="text-embedding-3-large")
+    print("===="*20)
+    print("Using OpenAI Embedding Function: text-embedding-3-large")
+    print("===="*20)
 
 def make_db_context_vec_db(db_directory_path: str, **kwargs) -> None:
     """
