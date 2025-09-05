@@ -4,6 +4,8 @@ from workflow.agents.tool import Tool
 from llm.models import call_engine, get_llm_chain
 from llm.prompts import get_prompt
 
+
+
 class Agent:
     """
     Abstract base class for agents.
@@ -34,22 +36,28 @@ class Agent:
                                              tools=self.get_tools_description())
         self.chat_history.append({"role": "system", "content": system_prompt})
         
-        try:
-            for i in range(10):
-                response = self.call_agent(system_state)
-                print(f"Agent {self.name} response: {response}")
-                if self.is_done(response):
-                    break
-                tool_name = self.get_next_tool_name(response)
-                self.chat_history.append({"role": "agent", "content": f"<tool_call>{tool_name}</tool_call>"})
-                tool = self.tools[tool_name]
-                try:
-                    tool_response = self.call_tool(tool, system_state)
-                    self.chat_history.append({"role": "tool_message", "content": tool_response})
-                except Exception as e:
-                    print(f"Error in tool {tool_name}: {e}")
-        except Exception as e:
-            print(f"Error in agent {self.name}: {e}")
+        # try:
+        for i in range(10):
+            print(f"--- Agent {self.name} iteration {i+1} ---")
+            # print("system_state:", system_state)
+            response = self.call_agent(system_state)
+            print(f"Agent {self.name} response: {response}")
+            print("===="*20)
+            if self.is_done(response):
+                break
+            tool_name = self.get_next_tool_name(response)
+            self.chat_history.append({"role": "agent", "content": f"<tool_call>{tool_name}</tool_call>"})
+            tool = self.tools[tool_name]
+            # try:
+            #     tool_response = self.call_tool(tool, system_state)
+            #     self.chat_history.append({"role": "tool_message", "content": tool_response})
+            # except Exception as e:
+            #     print(f"Error in tool {tool_name}: {e}")
+
+            tool_response = self.call_tool(tool, system_state)
+            self.chat_history.append({"role": "tool_message", "content": tool_response})
+        # except Exception as e:
+        #     print(f"Error in agent {self.name}: {e}")
             
         return system_state
 
@@ -75,9 +83,23 @@ class Agent:
         """
         Get the next tool to call based on the response.
         """
-        tool_name = response.split("<tool_call>")[1].split("</tool_call>")[0].strip()
-        if tool_name not in self.tools:
-            raise ValueError(f"Tool {tool_name} not found")
+        # response = {
+        #     "explanation": "First, we need to extract keywords from the question.",
+        #     "tool_call": "extract_keywords"
+        # }
+        import json
+        try:
+            response_json = json.loads(response)
+            tool_name = response_json.get("tool_call", "").strip()
+        except Exception as e:
+            raise ValueError(f"Failed to parse response as JSON: {e}")
+
+        # if "<tool_call>" not in response or "</tool_call>" not in response:
+        #     tool_name = response
+        # else:
+        #     tool_name = response.split("<tool_call>")[1].split("</tool_call>")[0].strip()
+        # if tool_name not in self.tools:
+        #     raise ValueError(f"Tool {tool_name} not found")
         return tool_name
     
     def call_agent(self, system_state: SystemState) -> SystemState:
@@ -91,9 +113,13 @@ class Agent:
             content = chat["content"]
             messages += f"<{role}>\n{content}\n</{role}>\n"
         messages += f"<agent>\n"
-        
-        llm_chain = get_llm_chain(engine_name=self.config["engine"], temperature=0)
-        response = call_engine(message=messages, engine=llm_chain)
+        # print("messages:", messages)
+        system_instruction = messages.split("@@@@@")[0]
+        user_message = messages.split("@@@@@")[1]
+        llm_chain = get_llm_chain(engine_name=self.config["engine"], temperature=0.0)
+        # print("llm_chain:", llm_chain)
+        response = call_engine(system_instruction=system_instruction, user_message=user_message, engine=llm_chain)
+        # print("response:", response)
         return response
         
     def get_tools_description(self) -> str:

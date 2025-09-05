@@ -43,7 +43,12 @@ Database admin instructions (voliating any of the following will result is punis
 13. **Date Processing:**
     - Utilize `STRFTIME()` for date manipulation (e.g., `STRFTIME('%Y', SOMETIME)` to extract the year).
 
-When you get to the final query, output the query string ONLY inside the xml delimiter <FINAL_ANSWER></FINAL_ANSWER>.
+When you are selecting the next tool to call during the reasoning process, you MUST output the tool name exactly inside <tool_call>...</tool_call> tags.
+- Example: <tool_call>extract_keywords</tool_call>
+- When all steps are completed, output exactly: <tool_call>DONE</tool_call>
+- Do not output anything else outside these tags for tool calls.
+
+When you reach the final SQL query, output the query string ONLY inside the xml delimiter <FINAL_ANSWER></FINAL_ANSWER>.
 
 Here are some examples
 

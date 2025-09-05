@@ -96,6 +96,12 @@ class GenerateCandidate(Tool):
                     "chain_of_thought_reasoning": SQL_meta_info.chain_of_thought_reasoning,
                     "SQL": SQL_meta_info.SQL
                 })
+
+        print("" + "="*20 + f" Generated {len(candidates)} candidates " + "="*20)
+        for idx, candidate in enumerate(candidates):
+            print(f"Candidate {idx+1}: {candidate['SQL']}")
+        print("="*60 + "\n")
+        
         return {
             "node_type": self.tool_name,
             "generation_based_candidates": [{"template_name": generator_config.template_name, "candidates": [candidate.SQL for candidate in self.generators_queries[generator_config.template_name]]} for generator_config in self.generator_configs],

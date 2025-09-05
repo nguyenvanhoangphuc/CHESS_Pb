@@ -8,6 +8,32 @@ from google.cloud import aiplatform
 import vertexai
 import os
 
+# Định nghĩa lớp embedding function sử dụng VLLM BGE-M3
+from openai import OpenAI
+from chromadb.utils.embedding_functions import EmbeddingFunction
+
+class BGEM3EmbeddingFunction(EmbeddingFunction):
+    def __init__(self):
+        self.client = OpenAI(
+            api_key=os.getenv("VLLM_API_KEY"),
+            base_url=os.getenv("VLLM_URL"),
+        )
+        self.cache = {}
+
+    def embed_documents(self, input):
+        if isinstance(input, str):
+            input = [input]
+        to_embed = [i for i in input if i not in self.cache]
+        if len(to_embed) > 0:
+            response = self.client.embeddings.create(input=to_embed, model="bge-m3")
+            for i, r in enumerate(response.data):
+                self.cache[to_embed[i]] = r.embedding
+        return [self.cache[i] for i in input]
+
+    def embed_query(self, input: str):
+        return self.embed_documents([input])[0]
+
+
 GCP_PROJECT = os.getenv("GCP_PROJECT")
 GCP_REGION = os.getenv("GCP_REGION")
 GCP_CREDENTIALS = os.getenv("GCP_CREDENTIALS")
@@ -31,7 +57,17 @@ class RetrieveEntity(Tool):
 
     def __init__(self):
         super().__init__()
-        self.embedding_function = OpenAIEmbeddings(model="text-embedding-3-small")
+        # --- Chọn embedding function ---
+        if os.getenv("USE_VLLM", "false").lower() == "true":
+            self.embedding_function = BGEM3EmbeddingFunction()
+            print("===="*20)
+            print("Using VLLM Embedding Function: BGE-M3")
+            print("===="*20)
+        else:
+            self.embedding_function = OpenAIEmbeddings(model="text-embedding-3-small")
+            print("===="*20)
+            print("Using OpenAI Embedding Function: text-embedding-3-small")
+            print("===="*20)
         self.edit_distance_threshold = 0.3
         self.embedding_similarity_threshold = 0.6
         
@@ -48,6 +84,9 @@ class RetrieveEntity(Tool):
         state.similar_columns = self._get_similar_columns(keywords=state.keywords, question=state.task.question, hint=state.task.evidence)
         
         state.schema_with_examples = self._get_similar_entities(keywords=state.keywords)
+
+        print(f"Retrieved entity similar columns: {state.similar_columns}")
+        print(f"Retrieved entity schema with examples: {state.schema_with_examples}")
 
     ### Column name similarity ###
     

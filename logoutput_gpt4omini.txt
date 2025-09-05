@@ -1,0 +1,177 @@
+================================================================================
+Using VLLM Embedding Function: BGE-M3
+================================================================================
+Total number of tasks: 1534
+Running tasks with 1 workers.
+Initializing task: california_schools 0
+================================================================================
+Using VLLM Embedding Function: BGE-M3
+================================================================================
+--- Agent Information Retriever iteration 1 ---
+Agent Information Retriever response: <tool_call>extract_keywords</tool_call>
+================================================================================
+Extracted keywords: ['highest eligible free rate', 'K-12 students', 'schools', 'Alameda County', 'Free Meal Count (K-12)', 'Enrollment (K-12)']
+================================================================================
+--- Agent Information Retriever iteration 2 ---
+Agent Information Retriever response: <tool_call>retrieve_entity</tool_call>
+================================================================================
+Retrieved entity similar columns: {'frpm': ['Enrollment (K-12)', 'Free Meal Count (K-12)'], 'schools': ['County', 'School']}
+Retrieved entity schema with examples: {'schools': {'EILName': ['Preschool'], 'School': ['Alameda County Community', 'Alameda County Opportunity', 'Alameda High'], 'SOCType': ['Preschool'], 'GSserved': ['K-12'], 'GSoffered': ['K-12'], 'MailStrAbr': ['4600 Student Ln.'], 'StreetAbr': ['4600 Student Ln.'], 'AdmLName1': ['Free'], 'City': ['Alameda'], 'MailCity': ['Alameda'], 'AdmLName2': ['Freeman'], 'District': ['Alameda County Office of Education'], 'County': ['Alameda']}, 'frpm': {'School Type': ['Preschool'], 'School Name': ['Alameda County Community', 'Alameda High'], 'District Name': ['Alameda County Office of Education', 'Alameda Unified'], 'County Name': ['Alameda']}, 'satscores': {'sname': ['Alameda High'], 'dname': ['Alameda County Office of Education'], 'cname': ['Alameda']}}
+--- Agent Information Retriever iteration 3 ---
+Agent Information Retriever response: <tool_call>retrieve_context</tool_call>
+================================================================================
+--- Agent Information Retriever iteration 4 ---
+Agent Information Retriever response: <tool_call>DONE</tool_call>
+================================================================================
+--- Agent Candidate Generator iteration 1 ---
+Agent Candidate Generator response: <tool_call>generate_candidate</tool_call>
+================================================================================
+==================== Generated 20 candidates ====================
+Candidate 1:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) FROM `frpm` WHERE `County` = 'Alameda' 
+Candidate 2:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) FROM `frpm` WHERE `County` = 'Alameda' 
+Candidate 3:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) FROM frpm WHERE `District Name` = 'Alameda County Office of Education' OR `District Name` = 'Alameda Unified' 
+Candidate 4:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) FROM `frpm` AS `T1` INNER JOIN `schools` AS `T2` ON `T1`.`CDSCode` = `T2`.`CDSCode` WHERE `T2`.`County` = 'Alameda' 
+Candidate 5:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.County = 'Alameda' 
+Candidate 6:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) AS `Eligible Free Rate` FROM `frpm` WHERE `County Name` = 'Alameda' 
+Candidate 7:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) FROM `frpm` WHERE `County Name` = 'Alameda' 
+Candidate 8:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) FROM `frpm` WHERE `County` = 'Alameda' 
+Candidate 9:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) FROM `frpm` WHERE `County Name` = 'Alameda' 
+Candidate 10:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) FROM `frpm` AS `T1` INNER JOIN `schools` AS `T2` ON `T1`.`CDSCode` = `T2`.`CDSCode` WHERE `T2`.`County` = 'Alameda' 
+Candidate 11:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) AS HighestEligibleFreeRate  FROM frpm AS T1  INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode  WHERE T2.CountyName = 'Alameda' 
+Candidate 12:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) AS highest_eligible_free_rate  FROM frpm  WHERE `Free Meal Count (K-12)` IS NOT NULL AND `Enrollment (K-12)` IS NOT NULL; 
+Candidate 13:  SELECT MAX(FRPMCount / Enrollment) AS HighestEligibleFreeRate  FROM frpm AS T1  INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode  WHERE T2.County = 'Alameda' AND Enrollment > 0 
+Candidate 14:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) AS Highest_Free_Rate  FROM frpm  WHERE `County Name` = 'Alameda' AND `Enrollment (K-12)` > 0 
+Candidate 15:  SELECT MAX((`Free Meal Count (K-12)` / `Enrollment (K-12)`))  FROM frpm AS T1  INNER JOIN schools AS T2 ON T1.`School Code` = T2.CDSCode  WHERE T2.County = 'Alameda' AND `Enrollment (K-12)` > 0 
+Candidate 16:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) AS highest_free_rate  FROM frpm  WHERE `County Name` = 'Alameda' AND `Enrollment (K-12)` > 0 
+Candidate 17:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) AS highest_free_rate FROM frpm WHERE `County Name` = 'Alameda' AND `Enrollment (K-12)` > 0 
+Candidate 18:  SELECT MAX((`Free Meal Count (K-12)` / `Enrollment (K-12)`)) AS highest_free_rate  FROM frpm AS F  INNER JOIN schools AS S ON F.CDSCode = S.CDSCode  WHERE S.County = 'Alameda' AND `Enrollment (K-12)` > 0 
+Candidate 19:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) AS Highest_Free_Rate  FROM frpm  WHERE `County Name` = 'Alameda' AND `Enrollment (K-12)` IS NOT NULL AND `Free Meal Count (K-12)` IS NOT NULL; 
+Candidate 20:  SELECT MAX(`Free Meal Count (K-12)` / `Enrollment (K-12)`) AS highest_free_rate  FROM frpm  WHERE `County Name` = 'Alameda' 
+============================================================
+
+--- Agent Candidate Generator iteration 2 ---
+Agent Candidate Generator response: <tool_call>revise</tool_call>
+================================================================================
+--- Agent Candidate Generator iteration 3 ---
+Agent Candidate Generator response: <tool_call>DONE</tool_call>
+================================================================================
+--- Agent unit_tester iteration 1 ---
+Agent unit_tester response: <tool_call>generate_unit_test</tool_call>
+================================================================================
+--- Agent unit_tester iteration 2 ---
+Agent unit_tester response: <tool_call>evaluate</tool_call>
+================================================================================
+--- Agent unit_tester iteration 3 ---
+Agent unit_tester response: <tool_call>DONE</tool_call>
+================================================================================
+[1A[2K[1A
+[>                                                                                                    ] 1/1534
+Initializing task: california_schools 1
+================================================================================
+Using VLLM Embedding Function: BGE-M3
+================================================================================
+--- Agent Information Retriever iteration 1 ---
+Agent Information Retriever response: <tool_call>extract_keywords</tool_call>
+================================================================================
+Extracted keywords: ['lowest three eligible free rates', 'students', 'aged 5-17', 'continuation schools', 'Free Meal Count (Ages 5-17)', 'Enrollment (Ages 5-17)']
+================================================================================
+--- Agent Information Retriever iteration 2 ---
+Agent Information Retriever response: <tool_call>retrieve_entity</tool_call>
+================================================================================
+Retrieved entity similar columns: {'frpm': ['Enrollment (Ages 5-17)', 'Free Meal Count (Ages 5-17)'], 'schools': ['County', 'School']}
+Retrieved entity schema with examples: {'schools': {'MailStrAbr': ['4600 Student Ln.'], 'StreetAbr': ['4600 Student Ln.'], 'School': ['Continuation School'], 'EdOpsName': ['Continuation School'], 'SOCType': ['Continuation High Schools'], 'EILName': ['Preschool'], 'GSserved': ['5-11', '5-12'], 'GSoffered': ['5-12'], 'MailZip': ['94595-1715'], 'Zip': ['94595-1715'], 'AdmLName1': ['Free'], 'City': ['Freedom'], 'MailCity': ['Freedom'], 'AdmLName2': ['Freeman']}, 'frpm': {'Educational Option Type': ['Continuation School'], 'School Type': ['Continuation High Schools'], 'School Name': ['Mission Continuation']}, 'satscores': {'sname': ['Mission Continuation']}}
+--- Agent Information Retriever iteration 3 ---
+Agent Information Retriever response: <tool_call>retrieve_context</tool_call>
+================================================================================
+--- Agent Information Retriever iteration 4 ---
+Agent Information Retriever response: <tool_call>DONE</tool_call>
+================================================================================
+--- Agent Candidate Generator iteration 1 ---
+Agent Candidate Generator response: <tool_call>generate_candidate</tool_call>
+================================================================================
+==================== Generated 20 candidates ====================
+Candidate 1:  SELECT (`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`) AS eligible_free_rate FROM frpm WHERE `School Type` = 'Continuation High Schools' ORDER BY eligible_free_rate ASC LIMIT 3 
+Candidate 2:  SELECT (`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`) AS eligible_free_rate FROM frpm WHERE `School Type` = 'Continuation High Schools' ORDER BY eligible_free_rate ASC LIMIT 3 
+Candidate 3:  SELECT (`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`) AS eligible_free_rate FROM frpm WHERE `Educational Option Type` = 'Continuation School' AND `Enrollment (Ages 5-17)` > 0 ORDER BY eligible_free_rate ASC LIMIT 3 
+Candidate 4:  SELECT (`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`) AS eligible_free_rate FROM frpm WHERE `School Type` = 'Continuation High Schools' AND `Free Meal Count (Ages 5-17)` IS NOT NULL AND `Enrollment (Ages 5-17)` IS NOT NULL ORDER BY eligible_free_rate ASC LIMIT 3 
+Candidate 5:  SELECT (`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`) AS EligibleFreeRate FROM frpm WHERE `School Type` = 'Continuation High Schools' ORDER BY EligibleFreeRate ASC NULLS LAST LIMIT 3 
+Candidate 6:  SELECT (`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`) AS eligible_free_rate FROM frpm WHERE `School Type` = 'Continuation High Schools' ORDER BY eligible_free_rate ASC LIMIT 3 
+Candidate 7:  SELECT (`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`) AS eligible_free_rate FROM frpm WHERE `School Type` = 'Continuation High Schools' ORDER BY eligible_free_rate ASC LIMIT 3 
+Candidate 8:  SELECT (`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`) AS eligible_free_rate FROM frpm WHERE `School Type` = 'Continuation High Schools' ORDER BY eligible_free_rate ASC LIMIT 3 
+Candidate 9:  SELECT (`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`) AS eligible_free_rate FROM frpm WHERE `School Type` = 'Continuation High Schools' ORDER BY eligible_free_rate ASC LIMIT 3 
+Candidate 10:  SELECT (`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`) AS eligible_free_rate FROM frpm WHERE `School Type` = 'Continuation High Schools' ORDER BY eligible_free_rate ASC LIMIT 3 
+Candidate 11:  SELECT T1.`School Name`, (T1.`Free Meal Count (Ages 5-17)` / T1.`Enrollment (Ages 5-17)`) AS `Eligible Free Rate` FROM frpm AS T1 WHERE T1.`School Type` = 'Continuation School' AND T1.`Enrollment (Ages 5-17)` > 0 ORDER BY `Eligible Free Rate` ASC LIMIT 3 
+Candidate 12:  SELECT (FreeMealCount / Enrollment) AS EligibleFreeRate  FROM (SELECT `Free Meal Count (Ages 5-17)` AS FreeMealCount, `Enrollment (Ages 5-17)` AS Enrollment        FROM frpm        WHERE `School Type` = 'Continuation School'        AND `Enrollment (Ages 5-17)` > 0)  ORDER BY EligibleFreeRate ASC  LIMIT 3; 
+Candidate 13:  SELECT (T1.`Free Meal Count (Ages 5-17)` / T1.`Enrollment (Ages 5-17)`) AS eligible_free_rate  FROM frpm AS T1  INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode  WHERE T1.`School Type` = 'Continuation High Schools' AND T1.`Enrollment (Ages 5-17)` > 0  ORDER BY eligible_free_rate ASC  LIMIT 3 
+Candidate 14:  SELECT (Free Meal Count (Ages 5-17) / Enrollment (Ages 5-17)) AS eligible_free_rate  FROM frpm  WHERE School Type = 'Continuation High Schools'  AND Enrollment (Ages 5-17) > 0  ORDER BY eligible_free_rate ASC  LIMIT 3 
+Candidate 15:  SELECT (FreeMealCount / Enrollment) AS EligibleFreeRate  FROM (     SELECT          `Free Meal Count (Ages 5-17)` AS FreeMealCount,          `Enrollment (Ages 5-17)` AS Enrollment      FROM frpm      INNER JOIN schools ON frpm.CDSCode = schools.CDSCode      WHERE schools.Educational Option Type = 'Continuation School'      AND `Enrollment (Ages 5-17)` > 0 )  ORDER BY EligibleFreeRate ASC  LIMIT 3; 
+Candidate 16:  SELECT `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` AS eligible_free_rate  FROM frpm  WHERE `School Type` = 'Continuation High Schools' AND `Enrollment (Ages 5-17)` > 0  ORDER BY eligible_free_rate ASC  LIMIT 3; 
+Candidate 17:  SELECT FreeMealCountAges5to17 / EnrollmentAges5to17 AS EligibleFreeRate  FROM frpm  WHERE `School Type` = 'Continuation High Schools'  AND EnrollmentAges5to17 > 0  ORDER BY EligibleFreeRate ASC  LIMIT 3 
+Candidate 18:  SELECT (T1.`Free Meal Count (Ages 5-17)` / T1.`Enrollment (Ages 5-17)`) AS Eligible_Free_Rate  FROM frpm AS T1  INNER JOIN schools AS T2 ON T1.`School Code` = T2.`CDSCode`  WHERE T2.`School Type` = 'Continuation School' AND T1.`Enrollment (Ages 5-17)` > 0  ORDER BY Eligible_Free_Rate ASC  LIMIT 3 
+Candidate 19:  SELECT (frpm.`Free Meal Count (Ages 5-17)` / frpm.`Enrollment (Ages 5-17)`) AS eligible_free_rate  FROM frpm  INNER JOIN schools ON frpm.CDSCode = schools.CDSCode  WHERE schools.`School Type` = 'Continuation School' AND frpm.`Enrollment (Ages 5-17)` > 0  ORDER BY eligible_free_rate ASC  LIMIT 3 
+Candidate 20:  SELECT ("Free Meal Count (Ages 5-17)" / "Enrollment (Ages 5-17)") AS eligible_free_rate  FROM frpm  WHERE "School Type" = 'Continuation High Schools'  AND "Enrollment (Ages 5-17)" IS NOT NULL  AND "Free Meal Count (Ages 5-17)" IS NOT NULL  ORDER BY eligible_free_rate ASC  LIMIT 3 
+============================================================
+
+--- Agent Candidate Generator iteration 2 ---
+Agent Candidate Generator response: <tool_call>revise</tool_call>
+================================================================================
+--- Agent Candidate Generator iteration 3 ---
+Agent Candidate Generator response: <tool_call>DONE</tool_call>
+================================================================================
+--- Agent unit_tester iteration 1 ---
+Agent unit_tester response: <tool_call>generate_unit_test</tool_call>
+================================================================================
+--- Agent unit_tester iteration 2 ---
+Agent unit_tester response: <tool_call>evaluate</tool_call>
+================================================================================
+--- Agent unit_tester iteration 3 ---
+Agent unit_tester response: <tool_call>DONE</tool_call>
+================================================================================
+[1A[2K[1A
+[>                                                                                                    ] 2/1534
+Initializing task: california_schools 2
+================================================================================
+Using VLLM Embedding Function: BGE-M3
+================================================================================
+--- Agent Information Retriever iteration 1 ---
+Agent Information Retriever response: <tool_call>extract_keywords</tool_call>
+================================================================================
+Extracted keywords: ['zip code', 'charter schools', 'Fresno County Office of Education', 'Charter School (Y/N)', '1', 'table fprm']
+================================================================================
+--- Agent Information Retriever iteration 2 ---
+Agent Information Retriever response: <tool_call>retrieve_entity</tool_call>
+================================================================================
+Retrieved entity similar columns: {'schools': ['County', 'Zip', 'School', 'Charter'], 'frpm': ['Charter School (Y/N)']}
+Retrieved entity schema with examples: {'schools': {'School': ['Fresno County Court', 'Fresno County Court', 'Inspire Charter School'], 'EILName': ['Preschool'], 'SOCType': ['Preschool'], 'AdmLName1': ['Carter'], 'MailCity': ['Fresno'], 'City': ['Fresno'], 'District': ['Fresno County Office of Education'], 'DOCType': ['State Board of Education'], 'County': ['Fresno'], 'StreetAbr': ['School St.'], 'MailStrAbr': ['35 School St.'], 'Street': ['2 School Way'], 'SOC': ['31'], 'Ext': ['11']}, 'frpm': {'School Type': ['Preschool'], 'School Name': ['Fresno County Court', 'Fresno County Court'], 'District Name': ['Fresno County Office of Education'], 'District Type': ['State Board of Education'], 'County Name': ['Fresno'], 'County Code': ['01']}, 'satscores': {'dname': ['Fresno County Office of Education'], 'cname': ['Fresno'], 'sname': ['Fresno High', 'Charter School of San Diego']}}
+--- Agent Information Retriever iteration 3 ---
+Agent Information Retriever response: <tool_call>retrieve_context</tool_call>
+================================================================================
+--- Agent Information Retriever iteration 4 ---
+Agent Information Retriever response: <tool_call>DONE</tool_call>
+================================================================================
+--- Agent Candidate Generator iteration 1 ---
+Agent Candidate Generator response: <tool_call>generate_candidate</tool_call>
+================================================================================
+
+
+
+
+
+
+terminal: 
+
+ERROR: Failed to send telemetry event ClientStartEvent: capture() takes 1 positional argument but 3 were given
+ERROR: Failed to send telemetry event ClientCreateCollectionEvent: capture() takes 1 positional argument but 3 were given
+ERROR: Error executing query: What is the highest eligible free rate for K-12 students in the schools in Alameda County? highest eligible free rate, Error: 'BGEM3EmbeddingFunction' object has no attribute 'embed_query'
+ERROR: (california_schools, 0) Tool 'retrieve_context'
+<class 'AttributeError'>: 'BGEM3EmbeddingFunction' object has no attribute 'embed_query'
+
+CRITICAL: Error comparing SQL outcomes: no such column: County
+ERROR: Error in compare_sqls: no such column: County
+ERROR: Error executing query: Please list the lowest three eligible free rates for students aged 5-17 in continuation schools. lowest three eligible free rates, Error: 'BGEM3EmbeddingFunction' object has no attribute 'embed_query'
+ERROR: (california_schools, 1) Tool 'retrieve_context'
+<class 'AttributeError'>: 'BGEM3EmbeddingFunction' object has no attribute 'embed_query'
+
+ERROR: Error executing query: Please list the zip code of all the charter schools in Fresno County Office of Education. zip code, Error: 'BGEM3EmbeddingFunction' object has no attribute 'embed_query'
+ERROR: (california_schools, 2) Tool 'retrieve_context'
+<class 'AttributeError'>: 'BGEM3EmbeddingFunction' object has no attribute 'embed_query'

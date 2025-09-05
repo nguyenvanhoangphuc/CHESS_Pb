@@ -6,6 +6,18 @@ from langchain.output_parsers import OutputFixingParser
 from llm.engine_configs import ENGINE_CONFIGS
 from runner.logger import Logger
 from threading_utils import ordered_concurrent_function_calls
+import os
+import json
+
+
+# file: llm/vllm_client.py
+import os
+from openai import OpenAI
+
+vllm_client = OpenAI(
+    api_key=os.getenv("VLLM_API_KEY"),
+    base_url=os.getenv("VLLM_URL")
+)
 
 def get_llm_chain(engine_name: str, temperature: float = 0, base_uri: str = None) -> Any:
     """
@@ -22,9 +34,16 @@ def get_llm_chain(engine_name: str, temperature: float = 0, base_uri: str = None
     Raises:
         ValueError: If the engine is not supported.
     """
-    if engine_name not in ENGINE_CONFIGS:
+    if engine_name not in ENGINE_CONFIGS and engine_name != "vllm":
         raise ValueError(f"Engine {engine_name} not supported")
     
+    if engine_name == "vllm":
+        return {
+            "engine_name": "vllm",
+            "model": os.getenv("VLLM_MODEL", "qwen-2.5-14B"),
+            "temperature": temperature
+        }
+
     config = ENGINE_CONFIGS[engine_name]
     constructor = config["constructor"]
     params = config["params"]
@@ -109,6 +128,37 @@ def call_llm_chain(prompt: Any, engine: Any, parser: Any, request_kwargs: Dict[s
             logger.log(f"Failed to invoke the chain {attempt + 1} times.\n{type(e)} <{e}>\n", "error")
             raise e
 
+def call_vllm_chain(prompt, request_kwargs: dict, step: str, model: str = None, temperature: float = 0.0):
+    """
+    Gọi trực tiếp vLLM API để lấy kết quả
+    """
+    model = model or os.getenv("VLLM_MODEL", "qwen-2.5-14B")
+
+    # render prompt với request_kwargs
+    filled_prompt = prompt.format(**request_kwargs)
+
+    response = vllm_client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": "You are a helpful assistant."},
+            {"role": "user", "content": filled_prompt}
+        ],
+        temperature=temperature,
+        max_tokens=512
+    )
+
+    output = response.choices[0].message.content.strip()
+
+    # log lại
+    print(f"[{step}] INPUT:\n{filled_prompt}")
+    print(f"[{step}] OUTPUT:\n{output}")
+
+    # parse kết quả nếu cần
+    try:
+        return json.loads(output)
+    except Exception:
+        return output
+
 def async_llm_chain_call(
     prompt: Any, 
     engine: Any, 
@@ -159,33 +209,51 @@ def async_llm_chain_call(
 
     return grouped_results
 
-def call_engine(message: str, engine: Any, max_attempts: int = 12, backoff_base: int = 2, jitter_max: int = 60) -> Any:
-    """
-    Calls the LLM chain with exponential backoff and jitter on failure.
+def async_vllm_chain_call(prompt, request_list, step, sampling_count=1, model=None, temperature=0.0):
+    call_list = []
+    for request_kwargs in request_list:
+        for _ in range(sampling_count):
+            call_list.append({
+                'function': call_vllm_chain,
+                'kwargs': {
+                    'prompt': prompt,
+                    'request_kwargs': request_kwargs,
+                    'step': step,
+                    'model': model,
+                    'temperature': temperature
+                }
+            })
 
-    Args:
-        message (str): The message to be passed to the chain.
-        engine (Any): The engine to be used in the chain.
-        max_attempts (int, optional): The maximum number of attempts. Defaults to 12.
-        backoff_base (int, optional): The base for exponential backoff. Defaults to 2.
-        jitter_max (int, optional): The maximum jitter in seconds. Defaults to 60.
+    results = ordered_concurrent_function_calls(call_list)
 
-    Returns:
-        Any: The output from the chain.
+    # Group theo request_list
+    grouped_results = [
+        results[i * sampling_count:(i + 1) * sampling_count]
+        for i in range(len(request_list))
+    ]
+    return grouped_results
 
-    Raises:
-        Exception: If all attempts fail.
-    """
-    logger = Logger()
-    for attempt in range(max_attempts):
-        try:
-            output = engine.invoke(message)
-            return output.content
-        except Exception as e:
-            # if attempt < max_attempts - 1:
-            #     logger.log(f"Failed to invoke the chain {attempt + 1} times.\n{type(e)}\n{e}", "warning")
-            #     sleep_time = (backoff_base ** attempt) + random.uniform(0, jitter_max)
-            #     time.sleep(sleep_time)
-            # else:
-            logger.log(f"Failed to invoke the chain {attempt + 1} times.\n{type(e)} <{e}>\n", "error")
-            raise e
+# file: llm/models.py
+def call_engine(system_instruction: str, user_message: str, engine, early_stop="}"):
+    if isinstance(engine, dict) and engine.get("engine_name") == "vllm":
+        print("Calling VLLM engine...")
+        print("system_instruction:", system_instruction)
+        print("user_message:", user_message)
+        response = vllm_client.chat.completions.create(
+            model=engine.get("model", "qwen-2.5-14B"), 
+            messages=[
+                {"role": "system", "content": system_instruction.strip()},
+                {"role": "user", "content": user_message.strip()}
+            ],
+            temperature=engine.get("temperature", 0.0),
+            stop=early_stop if early_stop else None
+        )
+        # thêm early stop vào cuối content
+        if early_stop:
+            response.choices[0].message.content = response.choices[0].message.content + early_stop
+        return response.choices[0].message.content.strip()
+    else:
+        # giữ nguyên code gọi OpenAI / LangChain chain
+        if user_message is None:
+            message = system_instruction
+        return engine.invoke(message) if hasattr(engine, "invoke") else engine(message)

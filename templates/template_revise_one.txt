@@ -15,7 +15,17 @@ You are an SQL database expert tasked with correcting a SQL query. A previous at
 
 **Output Format:**
 
-Present your corrected query as a single line of SQL code, enclosed within XML delimiter tags <FINAL_ANSWER> and </FINAL_ANSWER>. Ensure there are no line breaks within the query.
+### Output Rules for Tool Calls:
+- Every time you decide the next tool, you MUST output it strictly inside <tool_call>...</tool_call> tags.
+  Example: <tool_call>extract_keywords</tool_call>
+- When you have finished and no more tools are needed, you MUST output exactly:
+  <tool_call>DONE</tool_call>
+- Do not output tool names or DONE outside of <tool_call> tags.
+
+### Output Rules for Final Answer:
+- When you are ready to provide the corrected SQL query, you MUST output it strictly inside <FINAL_ANSWER>...</FINAL_ANSWER>.
+- The query inside <FINAL_ANSWER> must be a single line without line breaks.
+- Do not include explanations, comments, or extra text inside the tags.
 
 
 Here are some examples:

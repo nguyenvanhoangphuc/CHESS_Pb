@@ -10,6 +10,13 @@ Unit tests should be designed in a way that distinguish the candidate responses 
 - First think step by step how you can design the units tests to distinguish the candidate responses using the <Thinking> tags.
 - After the thinking process, provide the list of unit tests in the <Answer> tags.
 
+** Tool Call Output Rules: **
+- If you need to call a tool, you MUST output the tool name strictly inside <tool_call>...</tool_call> tags.
+  Example: <tool_call>extract_keywords</tool_call>
+- When you are done and no further tool is needed, you MUST output exactly:
+  <tool_call>DONE</tool_call>
+- Do not output tool names or DONE outside of <tool_call> tags.
+
 VERY IMPORTANT:
 All of the unit tests should consider the logic of the SQL query do not consider the formatting of the output or output values.
 

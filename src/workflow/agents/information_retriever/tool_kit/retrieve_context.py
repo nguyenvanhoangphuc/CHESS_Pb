@@ -38,6 +38,8 @@ class RetrieveContext(Tool):
         
         state.schema_with_descriptions = self._format_retrieved_descriptions(retrieved_columns)
 
+        print(f"Retrieved context: {state.schema_with_descriptions}")
+
         # try:
         #     path = os.path.join(os.getenv("DB_ROOT_DIRECTORY"), state.task.db_id)
         #     state.schema_with_descriptions = load_tables_description(path, use_value_description=True)
